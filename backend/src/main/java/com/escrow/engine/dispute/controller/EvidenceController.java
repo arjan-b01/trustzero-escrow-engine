@@ -1,5 +1,6 @@
 package com.escrow.engine.dispute.controller;
 
+import com.escrow.engine.dispute.dto.EvidenceResponse;
 import com.escrow.engine.dispute.entity.Evidence;
 import com.escrow.engine.dispute.service.EvidenceService;
 import lombok.RequiredArgsConstructor;
@@ -24,19 +25,25 @@ public class EvidenceController {
     private final EvidenceService evidenceService;
 
     @PostMapping("/escrow/{escrowId}/upload")
-    public ResponseEntity<Evidence> uploadEvidence(
+    public ResponseEntity<EvidenceResponse> uploadEvidence(
             @PathVariable Long escrowId,
             @RequestParam("file") MultipartFile file,
             @RequestParam("party") String party,
             @RequestParam(value = "context", required = false) String context) {
 
+        // Map to a flat DTO — returning the Evidence entity directly serializes the
+        // EscrowTransaction back-ref and recurses (User ↔ Wallet) under Jackson 3.
         Evidence evidence = evidenceService.uploadEvidence(escrowId, party, file, context);
-        return ResponseEntity.ok(evidence);
+        return ResponseEntity.ok(EvidenceResponse.from(evidence));
     }
 
     @GetMapping("/escrow/{escrowId}")
-    public ResponseEntity<List<Evidence>> getEvidence(@PathVariable Long escrowId) {
-        return ResponseEntity.ok(evidenceService.getEvidenceForEscrow(escrowId));
+    public ResponseEntity<List<EvidenceResponse>> getEvidence(@PathVariable Long escrowId) {
+        List<EvidenceResponse> responses = evidenceService.getEvidenceForEscrow(escrowId)
+                .stream()
+                .map(EvidenceResponse::from)
+                .toList();
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/files/{filename:.+}")
