@@ -104,7 +104,9 @@ export const EscrowDetails = () => {
         },
         error: (err) => {
           setUploadLoading(false);
-          return err.response?.data?.message || 'Failed to upload evidence.';
+          console.error('Evidence upload failed:', err);
+          // err.message === "Network Error" → the backend is unreachable, not a code bug.
+          return err.response?.data?.message || err.message || 'Failed to upload evidence.';
         }
       }
     );
@@ -550,7 +552,13 @@ export const EscrowDetails = () => {
                       <span className={ev.party === 'BUYER' ? 'text-[#8B5CF6]' : 'text-[#FF7EB6]'}>
                         Uploaded By: {ev.party}
                       </span>
-                      <span className={`px-2.5 py-0.5 rounded-full ${ev.analysisStatus === 'ANALYZED' ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/20' : 'bg-[#EF4444]/15 text-[#DC2626] border border-[#EF4444]/20'}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full ${
+                        ev.analysisStatus === 'ANALYZED'
+                          ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/20'
+                          : ev.analysisStatus === 'SKIPPED'
+                          ? 'bg-[#FFC371]/15 text-[#D97706] border border-[#FFC371]/25'
+                          : 'bg-[#EF4444]/15 text-[#DC2626] border border-[#EF4444]/20'
+                      }`}>
                         {ev.analysisStatus}
                       </span>
                     </div>
@@ -584,8 +592,19 @@ export const EscrowDetails = () => {
                       <strong>Description:</strong> {ev.description || "No context description provided."}
                     </p>
                     
-                    <p className="text-[10px] text-text-secondary font-semibold leading-relaxed bg-white/40 p-2.5 rounded-xl border border-white/60">
-                      <strong>VLM Summary:</strong> {ev.vlmAnalysis}
+                    <p className={`text-[10px] font-semibold leading-relaxed p-2.5 rounded-xl border ${
+                      ev.analysisStatus === 'FAILED'
+                        ? 'bg-[#EF4444]/5 border-[#EF4444]/20 text-[#DC2626]'
+                        : 'bg-white/40 border-white/60 text-text-secondary'
+                    }`}>
+                      <strong>VLM Summary:</strong>{' '}
+                      {ev.vlmAnalysis
+                        ? ev.vlmAnalysis.startsWith('VISION_ANALYSIS_FAILED')
+                          ? `Analysis failed: ${ev.vlmAnalysis}`
+                          : ev.vlmAnalysis
+                        : ev.analysisStatus === 'ANALYZED'
+                        ? '(Vision model returned an empty response.)'
+                        : '(Not analyzed)'}
                     </p>
 
                     <div className="flex items-center justify-between text-[9px] text-text-muted font-bold uppercase tracking-wider border-t border-white/40 pt-2">

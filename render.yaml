@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: trustzero-backend
+    env: docker
+    rootDir: backend
+    healthCheckPath: /api/health
+    healthCheckGracePeriodSeconds: 300
