@@ -31,18 +31,13 @@ jwt:
 
 fireworks:
   api:
-    # Fireworks — used for Evidence Analyst + Arbitrator (strong reasoning) + Vision
+    # Fireworks — used for all four text agents (Evidence Analyst, Buyer/Seller Advocates,
+    # Arbitrator). The qwen3p7-plus model below is the multimodal VLM used only for
+    # analyzing uploaded image evidence (deepseek-v4-flash-0731 is text-only).
     url: https://api.fireworks.ai/inference/v1/chat/completions
     key: ${FIREWORKS_API_KEY}
-    model: accounts/fireworks/models/glm-5p2
+    model: accounts/fireworks/models/deepseek-v4-flash-0731
     vision-model: accounts/fireworks/models/qwen3p7-plus
-
-# AMD vLLM — used for the two Advocates (fast, parallel, dedicated GPU)
-vllm:
-  api:
-    url: https://counting-contest-shore-aimed.trycloudflare.com/v1/chat/completions
-    key: not-needed
-    model: Qwen/Qwen2.5-7B-Instruct
 
 platform:
   commission-rate: 0.03
